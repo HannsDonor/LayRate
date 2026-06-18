@@ -1,0 +1,70 @@
+﻿WEEKS 1–2 — Stabilization & Refinement
+
+
+1. Finalize database schema — close out remaining migrations/relations; lock 
+   schema before forecasting and deployment work depends on it.
+2. Sensor consistency fixes — debug intermittent DHT22 and IR Break Beam readings 
+   (check polling interval, debounce logic, power stability, loose wiring contacts).
+3. Relay + cooling fan logic — wire relay to Arduino digital output, implement 
+   threshold-based activation (cooling fan ON when DHT22 temp exceeds configured 
+   threshold, OFF when it drops below), add hysteresis margin to prevent relay 
+   chatter at the threshold boundary.
+4. UI fixes — battery cage layout grid, egg logging screen, bulk add chickens 
+   workflow, forecasting scope (whole farm/cage/row), sensor flagging indicators 
+   (all previously scoped).
+5. Backlog check — verify breed selection interface, feed/crude-protein logging, 
+   mortality recording, and abnormal-pattern alerts are functioning per the 
+   original scope; fix any gaps found.
+6. SARIMA + XGBoost preliminary tuning — train both models on the 1-month client 
+   dataset. Treat this as preliminary only: SARIMA needs ~50 observations minimum 
+   (100+ preferred) for reliable forecasts, so 1 month of data will likely produce 
+   weak/unstable results. Document this as expected and plan to retrain once more 
+   months of data arrive.
+7. Raspberry Pi hotspot — initial setup (hostapd/dnsmasq) to get the Pi broadcasting 
+   its own wireless access point.
+
+
+Testing: unit tests on sensor reading functions and relay logic; manual verification 
+of UI fixes; sanity-check forecasting outputs against known data points.
+
+
+WEEKS 3–4 — Integration & Backlog Closure
+
+
+1. Arduino ↔ Raspberry Pi serial connection — implement the USB serial communication 
+   protocol so sensor readings (DHT22 + IR Break Beam) flow from the Arduino into 
+   the Pi-hosted application in real time.
+2. Hotspot hardening — finalize Wi-Fi hotspot config for reliability: static AP IP, 
+   persistence across reboots, basic security (WPA2), verify it stays up under farm 
+   network conditions.
+3. Backlog sweep — close out any remaining items from weeks 1-2 (sensor consistency, 
+   UI fixes, breed/feed/mortality/alerts) that weren't fully resolved.
+
+
+Testing: end-to-end test of Arduino → Pi data flow (confirm no dropped readings 
+over serial); hotspot reconnect/reboot tests; regression test on anything touched 
+during backlog closure.
+
+
+
+
+WEEKS 5–6 — Pi Deployment Workflow & Go-Live
+
+
+1. Build the Pi Deployment Workflow — local git-based deploy (bare repo + 
+   post-receive hook on the Pi, or a simpler pull-and-restart script if time is 
+   tight) so code changes sync from workstation to Pi over the local hotspot 
+   without needing internet/cloud CI.
+2. Deploy ML models on the Pi — XGBoost and SARIMA running as a local service/script 
+   the Laravel app can call for inference.
+3. Deploy the website on the Pi — final hosting via XAMPP/Apache + MySQL as the live, 
+   farm-facing instance.
+4. Connect Arduino sensors to the deployed instance — verify the serial data pipeline 
+   built in weeks 3-4 works against the production deployment, not just the dev setup.
+5. Full system test — run the four Apache JMeter test plans (response time, 
+   throughput, scalability, reliability under load) against the deployed instance.
+6. Final UAT pass with the client/farm operator.
+
+
+Testing: JMeter benchmarking (explicit per manuscript), full end-to-end UAT, 
+final regression pass before handoff.
